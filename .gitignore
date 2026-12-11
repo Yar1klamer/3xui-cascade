@@ -1,0 +1,9 @@
+.env
+*.bak
+*.db
+*.db-*
+*.log
+*.tar.gz
+backups/
+__pycache__/
+*.pyc
