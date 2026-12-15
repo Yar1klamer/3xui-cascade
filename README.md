@@ -188,11 +188,13 @@ sudo ./scripts/backup.sh restore /root/cascade-backups/<архив>.tar.gz
 
 ## Вкладка «Белые списки» (опционально)
 
-Установщик и все режимы (`standalone`, `exit`, `entry`, `patch`) работают с официальной `3x-ui` и не требуют никаких изменений. По желанию поверх уже установленной панели можно поставить сборку с **read-only вкладкой «Белые списки»**:
+Установщик и все режимы (`standalone`, `exit`, `entry`, `patch`) работают с официальной `3x-ui` и не требуют никаких изменений. По желанию поверх уже установленной панели можно поставить сборку с **редактируемой вкладкой «Белые списки»**:
 
 - **Публичный репозиторий панели с вкладкой (форк upstream):** <https://github.com/Yar1klamer/3x-ui> (исходники, патч `patches/wl-tab.patch`, `WL-TAB.md`, `BUILD.md`, скриншоты, сборка).
-- **Публичный WL-чекер:** <https://github.com/Yar1klamer/wl-checker> — формирует JSON-статусы (`wl_status.json`, `wl_remote_status.json`, `wl_freshness.json`), которые показывает вкладка.
+- **Публичный WL-чекер:** <https://github.com/Yar1klamer/wl-checker> — формирует JSON-статусы (`wl_status.json`, `wl_remote_status.json`, `wl_freshness.json`) и читает `checker_config.json`, который пишет панель.
 - Подробности и ручные шаги: [`WL-TAB.md`](WL-TAB.md).
+
+Вкладка показывает серверы от внешних чекеров и позволяет из панели менять источники-чекеры, настройки `wl-checker`, свои подписки `extra_sources`, пресеты ping/страна/скорость, WL-тумблер для каждого пользователя и смотреть статистику запросов подписки. WL-ссылки добавляются в `/sub/<subId>` (base64/loon) при включённом WL.
 
 Быстрая установка из готового бинарника (бэкап, проверка SHA-256/ELF, healthcheck и автооткат):
 
@@ -207,9 +209,9 @@ sudo ./scripts/install-wl-tab.sh --url https://example.com/x-ui-wl --sha256 <hex
 sudo ./scripts/install-wl-tab.sh --rollback /root/cascade-backups/wl-tab-<UTC>
 ```
 
-Каталог статусов по умолчанию — `/var/lib/wl-sub`, переопределяется через `XUI_WL_STATUS_DIR` в systemd drop-in (`systemctl edit x-ui`). Вкладка доступна по адресу `/<webBasePath>/panel/wl`, API — `GET /<webBasePath>/panel/api/wl/servers` (без входа `401`, после входа — `200`, `success: true`).
+Каталог состояния по умолчанию — `/var/lib/wl-sub`, переопределяется через `XUI_WL_STATUS_DIR` в systemd drop-in (`systemctl edit x-ui`). Вкладка доступна по адресу `/<webBasePath>/panel/wl`; API: `GET /<webBasePath>/panel/api/wl/servers` и `POST /<webBasePath>/panel/api/wl/settings` (без входа `401`, после входа — `200`). Процессу `x-ui` нужны чтение статусов и запись `panel-settings.json`, `checker_config.json`, `wl-usage.json`; чекеру — чтение `checker_config.json` и запись статусов.
 
-> **Важно:** `x-ui update` перезаписывает кастомный бинарник официальным — после обновления панели WL-сборку нужно установить заново. Вкладка read-only и не заменяет штатные механизмы `3x-ui`.
+> **Важно:** `x-ui update` перезаписывает кастомный бинарник официальным — после обновления панели WL-сборку нужно установить заново. Вкладка не заменяет штатные механизмы `3x-ui`, не меняет БД панели/конфиг Xray и не запускает чекеры; она пишет только JSON-настройки/статистику в каталог состояния.
 
 ---
 
