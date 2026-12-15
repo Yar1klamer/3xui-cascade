@@ -53,7 +53,9 @@
 │   ├── nginx.sh               # Чистый HTTP/2 + TLS 1.2/1.3 конфиг nginx без stream
 │   ├── xui_api.py             # Клиент официального REST API 3x-ui v3.x + шаблоны Xray
 │   └── xui_provision.py       # Идемпотентный провижининг настроек, инбаундов, hosts и маршрутов
+├── WL-TAB.md                  # Опциональная вкладка «Белые списки»: ссылки, установка, откат
 ├── scripts/
+│   ├── install-wl-tab.sh      # Опциональная установка/откат WL-вкладки на готовую 3x-ui (бэкап + healthcheck)
 │   ├── fake-site.sh           # Генератор многостраничного сайта-заглушки / зеркало (--clone-url)
 │   ├── add-exit.sh            # Добавление резервного зарубежного exit-узла в out-balancer
 │   ├── add-client.sh          # Создание клиента через API с выдачей ссылки подписки
@@ -181,6 +183,34 @@ sudo ./scripts/backup.sh backup
 sudo ./scripts/backup.sh list
 sudo ./scripts/backup.sh restore /root/cascade-backups/<архив>.tar.gz
 ```
+
+---
+
+## Вкладка «Белые списки» (опционально)
+
+Установщик и все режимы (`standalone`, `exit`, `entry`, `patch`) работают с официальной `3x-ui` и не требуют никаких изменений. По желанию поверх уже установленной панели можно поставить сборку с **read-only вкладкой «Белые списки»**:
+
+- **Публичный репозиторий панели с вкладкой:** <https://github.com/Yar1klamer/3x-ui-wl-public> (исходники, патч, `WL-TAB.md`, скриншоты, сборка).
+- **Настоящий форк upstream:** <https://github.com/Yar1klamer/3x-ui>.
+- **Публичный WL-чекер:** <https://github.com/Yar1klamer/wl-checker> — формирует JSON-статусы (`wl_status.json`, `wl_remote_status.json`, `wl_freshness.json`), которые показывает вкладка.
+- Подробности и ручные шаги: [`WL-TAB.md`](WL-TAB.md).
+
+Быстрая установка из готового бинарника (бэкап, проверка SHA-256/ELF, healthcheck и автооткат):
+
+```bash
+# Локальный бинарник, собранный из публичного репозитория панели
+sudo ./scripts/install-wl-tab.sh --binary /path/to/x-ui-wl
+
+# Или по HTTPS-ссылке с проверкой SHA-256
+sudo ./scripts/install-wl-tab.sh --url https://example.com/x-ui-wl --sha256 <hex>
+
+# Откат
+sudo ./scripts/install-wl-tab.sh --rollback /root/cascade-backups/wl-tab-<UTC>
+```
+
+Каталог статусов по умолчанию — `/var/lib/wl-sub`, переопределяется через `XUI_WL_STATUS_DIR` в systemd drop-in (`systemctl edit x-ui`). Вкладка доступна по адресу `/<webBasePath>/panel/wl`, API — `GET /<webBasePath>/panel/api/wl/servers` (без входа `401`, после входа — `200`, `success: true`).
+
+> **Важно:** `x-ui update` перезаписывает кастомный бинарник официальным — после обновления панели WL-сборку нужно установить заново. Вкладка read-only и не заменяет штатные механизмы `3x-ui`.
 
 ---
 

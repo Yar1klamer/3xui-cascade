@@ -265,5 +265,53 @@ class TestMockApiFlow(unittest.TestCase):
             srv.server_close()
 
 
+class TestWlTabIntegration(unittest.TestCase):
+    """Optional White Lists tab assets stay offline-safe and documented."""
+
+    def test_wl_docs_and_script_present(self):
+        wl_doc = os.path.join(REPO_ROOT, "WL-TAB.md")
+        self.assertTrue(os.path.isfile(wl_doc))
+        with open(wl_doc, encoding="utf-8") as fh:
+            doc = fh.read()
+        for needle in (
+            "3x-ui-wl-public",
+            "Yar1klamer/wl-checker",
+            "XUI_WL_STATUS_DIR",
+            "wl_status.json",
+            "wl_remote_status.json",
+            "wl_freshness.json",
+            "x-ui update",
+            "/panel/api/wl/servers",
+        ):
+            self.assertIn(needle, doc)
+
+        with open(os.path.join(REPO_ROOT, "README.md"), encoding="utf-8") as fh:
+            readme = fh.read()
+        self.assertIn("install-wl-tab.sh", readme)
+        self.assertIn("3x-ui-wl-public", readme)
+        self.assertIn("Yar1klamer/wl-checker", readme)
+
+    def test_install_wl_tab_script_syntax_and_help(self):
+        script = os.path.join(REPO_ROOT, "scripts", "install-wl-tab.sh")
+        self.assertTrue(os.access(script, os.X_OK))
+        res = subprocess.run(["bash", "-n", script], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        res = subprocess.run(["bash", script, "--help"], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("--rollback", res.stdout)
+        self.assertIn("--sha256", res.stdout)
+
+    def test_install_wl_tab_requires_sha_with_url(self):
+        script = os.path.join(REPO_ROOT, "scripts", "install-wl-tab.sh")
+        if not os.path.isfile("/usr/local/x-ui/x-ui"):
+            self.skipTest("3x-ui is not installed on this host")
+        res = subprocess.run(
+            ["bash", script, "--url", "https://example.com/x-ui-wl"],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("--sha256", res.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
