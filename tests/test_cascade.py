@@ -274,7 +274,7 @@ class TestWlTabIntegration(unittest.TestCase):
         with open(wl_doc, encoding="utf-8") as fh:
             doc = fh.read()
         for needle in (
-            "3x-ui-wl-public",
+            "Yar1klamer/3x-ui",
             "Yar1klamer/wl-checker",
             "XUI_WL_STATUS_DIR",
             "wl_status.json",
@@ -288,7 +288,7 @@ class TestWlTabIntegration(unittest.TestCase):
         with open(os.path.join(REPO_ROOT, "README.md"), encoding="utf-8") as fh:
             readme = fh.read()
         self.assertIn("install-wl-tab.sh", readme)
-        self.assertIn("3x-ui-wl-public", readme)
+        self.assertIn("Yar1klamer/3x-ui", readme)
         self.assertIn("Yar1klamer/wl-checker", readme)
 
     def test_install_wl_tab_script_syntax_and_help(self):

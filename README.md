@@ -190,8 +190,7 @@ sudo ./scripts/backup.sh restore /root/cascade-backups/<архив>.tar.gz
 
 Установщик и все режимы (`standalone`, `exit`, `entry`, `patch`) работают с официальной `3x-ui` и не требуют никаких изменений. По желанию поверх уже установленной панели можно поставить сборку с **read-only вкладкой «Белые списки»**:
 
-- **Публичный репозиторий панели с вкладкой:** <https://github.com/Yar1klamer/3x-ui-wl-public> (исходники, патч, `WL-TAB.md`, скриншоты, сборка).
-- **Настоящий форк upstream:** <https://github.com/Yar1klamer/3x-ui>.
+- **Публичный репозиторий панели с вкладкой (форк upstream):** <https://github.com/Yar1klamer/3x-ui> (исходники, патч `patches/wl-tab.patch`, `WL-TAB.md`, `BUILD.md`, скриншоты, сборка).
 - **Публичный WL-чекер:** <https://github.com/Yar1klamer/wl-checker> — формирует JSON-статусы (`wl_status.json`, `wl_remote_status.json`, `wl_freshness.json`), которые показывает вкладка.
 - Подробности и ручные шаги: [`WL-TAB.md`](WL-TAB.md).
 
